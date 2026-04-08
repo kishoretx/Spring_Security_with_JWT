@@ -1,0 +1,304 @@
+openapi: 3.0.3
+
+info:
+  title: Spring Security with JWT API
+  version: 1.0.0
+  description: |
+    Secure REST APIs using Spring Security 6 and JWT.
+    - GET /api/products/** — public (no authentication)
+    - POST, PUT, DELETE /api/products/** — require a valid Bearer JWT token
+
+servers:
+  - url: http://localhost:8080
+    description: Local development server
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Enter your JWT token (obtained from /api/auth/login or /api/auth/register)
+
+security:
+  - bearerAuth: []
+
+paths:
+  /api/auth/register:
+    post:
+      tags: [Authentication]
+      summary: Register a new user
+      description: Creates a new user account and returns a JWT token immediately.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+      responses:
+        '200':
+          description: Registration successful
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+        '400':
+          description: Validation error or username already taken
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/auth/login:
+    post:
+      tags: [Authentication]
+      summary: Login
+      description: Authenticates credentials and returns a JWT token.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+        '401':
+          description: Invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/products:
+    get:
+      tags: [Products]
+      summary: List all products
+      description: Public endpoint — no authentication required.
+      security: []
+      responses:
+        '200':
+          description: List of products
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Product'
+    post:
+      tags: [Products]
+      summary: Create a product
+      description: Requires a valid Bearer JWT token.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductRequest'
+      responses:
+        '200':
+          description: Product created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Forbidden — missing or invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/products/{id}:
+    get:
+      tags: [Products]
+      summary: Get product by ID
+      description: Public endpoint — no authentication required.
+      security: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Product found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+        '404':
+          description: Product not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    put:
+      tags: [Products]
+      summary: Update a product
+      description: Requires a valid Bearer JWT token.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductRequest'
+      responses:
+        '200':
+          description: Product updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Forbidden — missing or invalid token
+        '404':
+          description: Product not found
+    delete:
+      tags: [Products]
+      summary: Delete a product
+      description: Requires a valid Bearer JWT token.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '204':
+          description: Product deleted
+        '403':
+          description: Forbidden — missing or invalid token
+        '404':
+          description: Product not found
+
+schemas:
+  RegisterRequest:
+    type: object
+    required:
+      - username
+      - password
+    properties:
+      username:
+        type: string
+        example: alice
+      password:
+        type: string
+        format: password
+        example: secret123
+      email:
+        type: string
+        format: email
+        example: alice@demo.com
+
+  LoginRequest:
+    type: object
+    required:
+      - username
+      - password
+    properties:
+      username:
+        type: string
+        example: admin
+      password:
+        type: string
+        format: password
+        example: admin123
+
+  AuthResponse:
+    type: object
+    properties:
+      token:
+        type: string
+        description: JWT token to use in Authorization header
+        example: eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJhZG1pbiJ9.somesignature
+
+  Product:
+    type: object
+    properties:
+      id:
+        type: integer
+        format: int64
+        example: 1
+      name:
+        type: string
+        example: Laptop
+      description:
+        type: string
+        example: High-performance laptop
+      price:
+        type: number
+        format: double
+        example: 999.99
+      quantity:
+        type: integer
+        example: 5
+
+  ProductRequest:
+    type: object
+    required:
+      - name
+      - price
+      - quantity
+    properties:
+      name:
+        type: string
+        example: Monitor
+      description:
+        type: string
+        example: 27 inch 4K display
+      price:
+        type: number
+        format: double
+        example: 399.99
+      quantity:
+        type: integer
+        example: 10
+
+  Error:
+    type: object
+    properties:
+      timestamp:
+        type: string
+        example: "2026-04-08T14:30:00"
+      status:
+        type: integer
+        example: 400
+      error:
+        type: string
+        example: Bad Request
+      message:
+        type: string
+        example: "Username already taken"

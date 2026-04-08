@@ -1,0 +1,17 @@
+version: '3.8'
+
+services:
+  app:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    ports:
+      - "8080:8080"
+    environment:
+      - JWT_SECRET=dGhpc2lzYXZlcnlsb25nc2VjcmV0a2V5Zm9ydGhpcy1kZW1vLXVzZWQtYnktS2lzaG9yZS1mb3Itc2VjdXJpdHktdmFsaWRhdGlvbi1wcm9wb3NlZHRva2VuLWJ5LXNwcmluZy1ib290LWp3dC1kZW1v
+      - SPRING_PROFILES_ACTIVE=docker
+    networks:
+      - demo-net
+
+networks:
+  demo-net:
