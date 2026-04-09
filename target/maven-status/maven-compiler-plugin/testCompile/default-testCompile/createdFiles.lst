@@ -1,2 +1,2 @@
-com/demo/security/SecurityIntegrationTest.class
-com/demo/security/JwtTokenProviderTest.class
+com\demo\security\SecurityIntegrationTest.class
+com\demo\security\JwtTokenProviderTest.class

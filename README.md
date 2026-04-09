@@ -142,13 +142,20 @@ mvn test
 ```
 
 ---
+## H2 Database Console
+
+Access the H2 console at:
+
+```
+http://localhost:8080/h2-console
+```
 
 ## API Documentation
 
 Interactive Swagger UI available at:
 
 ```
-http://localhost:8080/swagger-ui.html
+http://localhost:8080/swagger-ui/index.html
 ```
 
 OpenAPI JSON spec:
